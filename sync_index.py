@@ -91,10 +91,6 @@ def list_repos(tok):
     return repos
 
 
-def is_visible(repo):
-    return (not repo["private"]) or bool(os.environ.get("INDEX_INCLUDE_PRIVATE", "1") == "1")
-
-
 def cell(text, limit=96):
     text = " ".join((text or "").split())
     if len(text) > limit:
