@@ -4,11 +4,11 @@
 
 | 分类 | 数量 | 对应标签 |
 | :--- | ---: | :--- |
-| [游戏策划](#游戏策划) | 4 | `group-game-design` |
+| [游戏策划](#游戏策划) | 5 | `group-game-design` |
 | [游戏运营](#游戏运营) | 3 | `group-game-ops` |
 | [社科与政策研究](#社科与政策研究) | 5 | `group-social-science` |
 | [Fork 自他人](#fork-自他人) | 1 | `group-fork` |
-| **合计** | **13** | |
+| **合计** | **14** | |
 
 ## 游戏策划
 
@@ -16,10 +16,11 @@
 
 | 仓库 | 说明 | 语言 | 最近提交 |
 | :--- | :--- | :--- | :--- |
+| [witcher3-combat-teardown](https://github.com/chenergou847/witcher3-combat-teardown) | 《巫师3》战斗系统拆解：伤害管线、防御判定、成长曲线与敌人参数<br><sub>`combat-design`, `game-design`, `portfolio`, `reverse-engineering`, `teardown`, `witcher3`</sub> | HTML | 2026-11-28 |
 | [qingmaoshan-gdd](https://github.com/chenergou847/qingmaoshan-gdd) | 《蛊真人：青茅山》开放世界 RPG 策划案 · 交互网页版（单文件离线）<br><sub>`game-design`, `game-design-document`, `github-pages`, `interactive`, `portfolio`, `rpg`</sub> | HTML | 2026-11-27 |
 | [game-design-teardown](https://github.com/chenergou847/game-design-teardown) | Codex 游戏设计拆解技能：规则、数值、流程、图表与资料追溯，覆盖八类游戏系统。<br><sub>`codex-skill`, `game-design`, `methodology`, `teardown`</sub> | — | 2026-10-27 |
 | [stygian-onslaught-teardown](https://github.com/chenergou847/stygian-onslaught-teardown) | 《原神》幽境危战战斗系统拆解：12 期 36 战场的基础血量、抗性与机制环境，三战场资源分配与设计代价<br><sub>`combat-design`, `game-design`, `genshin-impact`, `portfolio`, `teardown`</sub> | HTML | 2026-10-13 |
-| [genshin-elemental-reaction-teardown](https://github.com/chenergou847/genshin-elemental-reaction-teardown) 🔒 | 《原神》元素反应系统设计拆解：规则结构、玩家决策与设计代价（含核实证据）<br><sub>`game-design`, `genshin-impact`, `portfolio`, `system-design`, `teardown`</sub> | HTML | 2026-10-12 |
+| [genshin-elemental-reaction-teardown](https://github.com/chenergou847/genshin-elemental-reaction-teardown) | 《原神》元素反应系统设计拆解：规则结构、玩家决策与设计代价（含核实证据）<br><sub>`game-design`, `genshin-impact`, `portfolio`, `system-design`, `teardown`</sub> | HTML | 2026-10-12 |
 
 ## 游戏运营
 
