@@ -4,11 +4,21 @@
 
 | 分类 | 数量 | 对应标签 |
 | :--- | ---: | :--- |
+| [小游戏合集](#小游戏合集) | 2 | `group-mini-games` |
 | [游戏策划](#游戏策划) | 5 | `group-game-design` |
 | [游戏运营](#游戏运营) | 3 | `group-game-ops` |
 | [社科与政策研究](#社科与政策研究) | 5 | `group-social-science` |
 | [Fork 自他人](#fork-自他人) | 1 | `group-fork` |
-| **合计** | **14** | |
+| **合计** | **16** | |
+
+## 小游戏合集
+
+> 点击「在线游玩」即可在浏览器中开玩。
+
+| 游戏 | 玩法 | 试玩 | 源码 |
+| :--- | :--- | :--- | :--- |
+| **恶猫开席！** | 三只猫轮流弹射，挑战连击、限时自助和首领战。 | [在线游玩](https://chenergou847.github.io/cat-food-riot/) | [cat-food-riot](https://github.com/chenergou847/cat-food-riot) |
+| **花火小夜曲 · 四季的信** | 跟着钢琴曲消除星星，点亮烟花，完成暹罗猫的心愿。 | [在线游玩](https://chenergou847.github.io/hanabi-serenade/) | [hanabi-serenade](https://github.com/chenergou847/hanabi-serenade) |
 
 ## 游戏策划
 

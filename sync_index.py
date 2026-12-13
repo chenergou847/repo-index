@@ -15,6 +15,7 @@ import sys
 import urllib.request
 
 GROUPS = [
+    ("group-mini-games", "小游戏合集", "点击「在线游玩」即可在浏览器中开玩。"),
     ("group-game-design", "游戏策划", "战斗/系统/关卡拆解、策划案与设计方法论"),
     ("group-game-ops", "游戏运营", "玩家社区研究、反馈分析与运营决策"),
     ("group-social-science", "社科与政策研究", "定量方法、政策研判与行业研究"),
@@ -22,6 +23,10 @@ GROUPS = [
 ]
 
 GROUP_TOPICS = {g[0] for g in GROUPS}
+GAMES = {
+    "chenergou847/cat-food-riot": ("恶猫开席！", "三只猫轮流弹射，挑战连击、限时自助和首领战。"),
+    "chenergou847/hanabi-serenade": ("花火小夜曲 · 四季的信", "跟着钢琴曲消除星星，点亮烟花，完成暹罗猫的心愿。"),
+}
 API = "https://api.github.com"
 
 
@@ -125,6 +130,16 @@ def build_readme(repos, owner):
         lines += ["", f"## {title}", "", f"> {desc}", ""]
         if not items:
             lines += ["_暂无仓库_"]
+            continue
+        if key == "group-mini-games":
+            lines += ["| 游戏 | 玩法 | 试玩 | 源码 |", "| :--- | :--- | :--- | :--- |"]
+            for r in items:
+                name, info = GAMES.get(r["full_name"], (r["name"], r.get("description")))
+                play = "—"
+                if r.get("has_pages") and not r["private"]:
+                    url = f"https://{r['owner']['login']}.github.io/{r['name']}/"
+                    play = f"[在线游玩]({url})"
+                lines.append(f"| **{cell(name)}** | {cell(info)} | {play} | [{r['name']}]({r['html_url']}) |")
             continue
         lines += ["| 仓库 | 说明 | 语言 | 最近提交 |", "| :--- | :--- | :--- | :--- |"]
         for r in items:
