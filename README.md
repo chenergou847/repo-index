@@ -17,7 +17,7 @@
 
 | 游戏 | 玩法 | 试玩 | 源码 |
 | :--- | :--- | :--- | :--- |
-| **恶猫开席！** | 三只猫轮流弹射，挑战连击、限时自助和首领战。 | [在线游玩](https://chenergou847.github.io/cat-food-riot/) | [cat-food-riot](https://github.com/chenergou847/cat-food-riot) |
+| **基米的晚宴** | 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 | [在线游玩](https://chenergou847.github.io/cat-food-riot/) | [cat-food-riot](https://github.com/chenergou847/cat-food-riot) |
 | **花火小夜曲 · 四季的信** | 跟着钢琴曲消除星星，点亮烟花，完成暹罗猫的心愿。 | [在线游玩](https://chenergou847.github.io/hanabi-serenade/) | [hanabi-serenade](https://github.com/chenergou847/hanabi-serenade) |
 
 ## 游戏策划

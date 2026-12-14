@@ -24,7 +24,7 @@ GROUPS = [
 
 GROUP_TOPICS = {g[0] for g in GROUPS}
 GAMES = {
-    "chenergou847/cat-food-riot": ("恶猫开席！", "三只猫轮流弹射，挑战连击、限时自助和首领战。"),
+    "chenergou847/cat-food-riot": ("基米的晚宴", "三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。"),
     "chenergou847/hanabi-serenade": ("花火小夜曲 · 四季的信", "跟着钢琴曲消除星星，点亮烟花，完成暹罗猫的心愿。"),
 }
 API = "https://api.github.com"
