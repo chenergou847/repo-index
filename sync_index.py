@@ -49,6 +49,7 @@ GROUP_TOPICS = {g[0] for g in GROUPS}
 # 没列在这里的仓库按普通列表项展示。
 GAMES = {
     "chenergou847/cat-food-riot": {
+        "play_only": True,
         "name": "基米的晚宴",
         "desc": "三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。",
         "note": "免费游玩，无需账号，支持鼠标、键盘与触屏",
@@ -226,6 +227,14 @@ def discover_live_cover(repo, pages_url, branch="main"):
     raw = f"{RAW_BASE}/{repo}/{branch}/src"
 
     page = fetch_text(f"{pages_url}index.html?t={ts}")
+    if GAMES.get(repo, {}).get("play_only"):
+        images = {_stem(u): urllib.parse.urljoin(pages_url, u)
+                  for u in re.findall(r'"(assets/[\w-]+\.webp\?v=[a-f0-9]+)"', page)}
+        path = re.search(r'new Path2D\("(M 448 400 [^"]+)"\)', page)
+        return dict(repo=repo, pages=pages_url, branch=branch, bg=images["paris-g"],
+                    logo=images["logo-g"], overlay=images["dad-reference"] if path else None,
+                    clip=path.group(1) if path else None, bg_box=COVER_DEFAULT_BG_BOX,
+                    art_size=COVER_DEFAULT_ART_SIZE, logo_pose=COVER_DEFAULT_LOGO_POSE)
     m = re.search(r"(?:const|let|var)\s+urls\s*=\s*(\[[^\]]*\])", page)
     if not m:
         raise RuntimeError("线上页面里没有找到 urls 素材列表")
@@ -468,7 +477,8 @@ def build_readme(groups):
                 name = meta.get("name") or r["name"]
                 info = meta.get("desc") or r.get("description")
                 play = f"[在线游玩]({r['pages_url']})" if r.get("pages_url") else "—"
-                lines.append(f"| **{cell(name)}** | {cell(info)} | {play} | [{r['name']}]({r['html_url']}) |")
+                code = "—" if meta.get("play_only") else f"[{r['name']}]({r['html_url']})"
+                lines.append(f"| **{cell(name)}** | {cell(info)} | {play} | {code} |")
             continue
         lines += ["| 仓库 | 说明 | 在线阅读 | 语言 | 更新 |", "| :--- | :--- | :--- | :--- | :--- |"]
         for r in g["items"]:
@@ -817,6 +827,18 @@ SITE_JS = r"""
       var branch = card.getAttribute('data-branch') || 'main';
       var svg = card.querySelector('.cover-art');
       if (!repo || !pages || !svg) return;
+      if (card.hasAttribute('data-play-only')) {
+        grab(pages + 'index.html?t=' + stamp).then(function (page) {
+          var layers = {'paris-g': '.cover-bg', 'logo-g': '.cover-logo', 'dad-reference': '.cover-overlay'};
+          var re = /"(assets\/([\w-]+)\.webp\?v=[a-f0-9]+)"/g, m;
+          while ((m = re.exec(page))) {
+            if (layers[m[2]]) setAttr(svg.querySelector(layers[m[2]]), 'href', new URL(m[1], pages).href);
+          }
+          m = /new Path2D\("(M 448 400 [^"]+)"\)/.exec(page);
+          if (m) setAttr(svg.querySelector('.cover-clip-d'), 'd', m[1]);
+        }).catch(function () {});
+        return;
+      }
       var raw = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/src';
       Promise.all([
         grab(pages + 'index.html?t=' + stamp),
@@ -1016,12 +1038,15 @@ def render_game_card(r, group):
             f' data-pages="{esc(spec["pages"])}"'
             f' data-branch="{esc(spec["branch"])}"'
         )
+        if meta.get("play_only"):
+            live_attrs += " data-play-only"
         cover = f'<div class="game-cover">{cover_svg(spec, title)}</div>'
 
     actions = []
     if pages:
         actions.append(f'<a class="pill pill-primary pill-lg" href="{esc(pages)}" target="_blank" rel="noopener">在线游玩 {EXT_ICON}</a>')
-    actions.append(f'<a class="pill pill-ghost pill-lg" href="{esc(r["html_url"])}" target="_blank" rel="noopener">查看源码 {EXT_ICON}</a>')
+    if not meta.get("play_only"):
+        actions.append(f'<a class="pill pill-ghost pill-lg" href="{esc(r["html_url"])}" target="_blank" rel="noopener">查看源码 {EXT_ICON}</a>')
 
     blob = search_blob(title, desc, note, r["full_name"], " ".join(r.get("topics") or []), group["title"], group["desc"])
     note_html = f'<p class="game-note">{esc(note)}</p>' if note else ""

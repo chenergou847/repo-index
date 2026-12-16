@@ -253,11 +253,11 @@ img { max-width: 100%; }
           <p class="group-desc">点击「在线游玩」即可在浏览器中开玩。</p>
         </header>
         <div class="games">
-        <article class="game-card" data-search="基米的晚宴 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 免费游玩，无需账号，支持鼠标、键盘与触屏 chenergou847/cat-food-riot github-pages group-mini-games html5-game 小游戏合集 点击「在线游玩」即可在浏览器中开玩。" data-live-cover="chenergou847/cat-food-riot" data-pages="https://chenergou847.github.io/cat-food-riot/" data-branch="main">
+        <article class="game-card" data-search="基米的晚宴 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 免费游玩，无需账号，支持鼠标、键盘与触屏 chenergou847/cat-food-riot github-pages group-mini-games html5-game 小游戏合集 点击「在线游玩」即可在浏览器中开玩。" data-live-cover="chenergou847/cat-food-riot" data-pages="https://chenergou847.github.io/cat-food-riot/" data-branch="main" data-play-only>
           <div class="game-body">
             <h3 class="game-title">基米的晚宴</h3>
             <p class="game-desc">三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。</p><p class="game-note">免费游玩，无需账号，支持鼠标、键盘与触屏</p>
-            <div class="game-actions"><a class="pill pill-primary pill-lg" href="https://chenergou847.github.io/cat-food-riot/" target="_blank" rel="noopener">在线游玩 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost pill-lg" href="https://github.com/chenergou847/cat-food-riot" target="_blank" rel="noopener">查看源码 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+            <div class="game-actions"><a class="pill pill-primary pill-lg" href="https://chenergou847.github.io/cat-food-riot/" target="_blank" rel="noopener">在线游玩 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
           </div><div class="game-cover"><svg class="cover-art" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="基米的晚宴 最新封面" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cover-clip-chenergou847-cat-food-riot"><path class="cover-clip-d" d="M 448 400 L 645 268 L 750 243 Q 850 180 946 207 Q 1040 234 1156 210 L 1194 299 L 1246 355 L 1197 406 Q 1176 397 1155 384 Q 1114 353 1135 398 Q 1178 464 1183 510 Q 1088 544 1014 633 L 1013 686 L 947 715 L 821 736 L 748 793 L 476 780 Z"/></clipPath></defs><image class="cover-bg" href="https://chenergou847.github.io/cat-food-riot/assets/paris-g.webp?v=78d1da06f2" x="-4" y="-4" width="1288" height="728" preserveAspectRatio="none"/><g class="cover-overlay-wrap" transform="translate(-4 -4) scale(0.770335 0.773645)"><image class="cover-overlay" href="https://chenergou847.github.io/cat-food-riot/assets/dad-reference.webp?v=35d3b06da3" width="1672" height="941" preserveAspectRatio="none" clip-path="url(#cover-clip-chenergou847-cat-food-riot)"/></g><g class="cover-logo-wrap" transform="translate(257 205) rotate(-3.6096)"><image class="cover-logo" href="https://chenergou847.github.io/cat-food-riot/assets/logo-g.webp?v=7f11c6d9c4" x="-207" y="-190" width="414" height="386" preserveAspectRatio="none"/></g></svg></div>
         </article>
 </div>
@@ -507,6 +507,18 @@ img { max-width: 100%; }
       var branch = card.getAttribute('data-branch') || 'main';
       var svg = card.querySelector('.cover-art');
       if (!repo || !pages || !svg) return;
+      if (card.hasAttribute('data-play-only')) {
+        grab(pages + 'index.html?t=' + stamp).then(function (page) {
+          var layers = {'paris-g': '.cover-bg', 'logo-g': '.cover-logo', 'dad-reference': '.cover-overlay'};
+          var re = /"(assets\/([\w-]+)\.webp\?v=[a-f0-9]+)"/g, m;
+          while ((m = re.exec(page))) {
+            if (layers[m[2]]) setAttr(svg.querySelector(layers[m[2]]), 'href', new URL(m[1], pages).href);
+          }
+          m = /new Path2D\("(M 448 400 [^"]+)"\)/.exec(page);
+          if (m) setAttr(svg.querySelector('.cover-clip-d'), 'd', m[1]);
+        }).catch(function () {});
+        return;
+      }
       var raw = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/src';
       Promise.all([
         grab(pages + 'index.html?t=' + stamp),

@@ -29,7 +29,7 @@
 
 | 游戏 | 玩法 | 试玩 | 源码 |
 | :--- | :--- | :--- | :--- |
-| **基米的晚宴** | 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 | [在线游玩](https://chenergou847.github.io/cat-food-riot/) | [cat-food-riot](https://github.com/chenergou847/cat-food-riot) |
+| **基米的晚宴** | 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 | [在线游玩](https://chenergou847.github.io/cat-food-riot/) | — |
 
 ## 游戏策划
 
