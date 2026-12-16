@@ -13,8 +13,11 @@
 import datetime as dt
 import html
 import json
+import math
 import os
+import re
 import subprocess
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,13 +42,18 @@ OTHER = ("other", "未分类", "还没有打上 group-* 标签的公开仓库。
 GROUP_TOPICS = {g[0] for g in GROUPS}
 
 # 小游戏合集里的特别展示（键为 full_name，值为标题、玩法与封面）。
-# cover 是相对于该游戏 GitHub Pages 站点的路径；没列在这里的仓库按普通列表项展示。
+# live_cover：每次同步都从游戏线上页面与源码实时读出最新封面由哪些素材拼成
+#   （背景 + 按姿态裁切的原画覆盖层 + 标题 Logo，与游戏标题页一致），
+#   浏览器打开页面时还会再实时读一次，游戏换了封面刷新即生效。
+# fallback_cover：只在该游戏的线上页面读不到时兜底显示的背景图（相对于它的 Pages 站点）。
+# 没列在这里的仓库按普通列表项展示。
 GAMES = {
     "chenergou847/cat-food-riot": {
         "name": "基米的晚宴",
         "desc": "三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。",
         "note": "免费游玩，无需账号，支持鼠标、键盘与触屏",
-        "cover": "assets/paris-g.webp",
+        "live_cover": True,
+        "fallback_cover": "assets/paris-g.webp",
     },
     "chenergou847/hanabi-serenade": {
         "name": "花火小夜曲 · 四季的信",
@@ -154,18 +162,207 @@ def list_public_repos(tok):
 
 
 def attach_pages(repos, tok):
-    """为开了 GitHub Pages 的仓库补上在线地址 pages_url。"""
+    """为开了 GitHub Pages 的仓库补上在线地址 pages_url 与发布分支 pages_branch。"""
     for r in repos:
         r["pages_url"] = None
+        r["pages_branch"] = "main"
         if not r.get("has_pages"):
             continue
         try:
             info, _ = get(f"/repos/{r['full_name']}/pages", tok)
             r["pages_url"] = info.get("html_url") or None
+            r["pages_branch"] = (info.get("source") or {}).get("branch") or "main"
         except Exception:
             r["pages_url"] = f"https://{r['owner']['login'].lower()}.github.io/{r['name']}/"
         if r["pages_url"] and not r["pages_url"].endswith("/"):
             r["pages_url"] += "/"
+
+
+# ---------------------------------------------------------------- 实时封面
+
+RAW_BASE = "https://raw.githubusercontent.com"
+
+# 取不到源码时的默认版式（与 cat-food-riot 的 sprites.js / home.js 默认写法一致）
+COVER_DEFAULT_BG_BOX = {"x": -4.0, "y": -4.0, "w": 1288.0, "h": 728.0}
+COVER_DEFAULT_ART_SIZE = (1672.0, 941.0)
+COVER_DEFAULT_LOGO_POSE = {"x": 257.0, "y": 205.0, "rot": -0.063, "dx": -207.0, "dy": -190.0, "w": 414.0, "h": 386.0}
+
+
+def fetch_text(url):
+    """读公开的网页 / 源码文本（GitHub Pages、raw.githubusercontent.com）。"""
+    req = urllib.request.Request(url, headers={"User-Agent": "repo-index-sync", "Cache-Control": "no-cache"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception as e:
+        raise RuntimeError(f"{url} · {e}") from None
+
+
+def _basename(path):
+    return path.split("?")[0].rsplit("/", 1)[-1]
+
+
+def _stem(path):
+    name = _basename(path)
+    return name.rsplit(".", 1)[0] if "." in name else name
+
+
+def _leading_num(expr, default):
+    m = re.match(r"\s*([+-]?(?:\d+\.?\d*|\.\d+))", expr or "")
+    return float(m.group(1)) if m else default
+
+
+def discover_live_cover(repo, pages_url, branch="main"):
+    """从游戏的线上页面与源码实时推导「最新封面」怎么拼出来。
+
+    1. 线上 Pages 的 index.html 里有带内容哈希的最新素材地址（const urls=[...]），
+       游戏每次换图都会得到新地址；
+    2. raw 上的 src/manifest.json（art 列表）说明每张图是什么；
+    3. src/art/sprites.js 说明覆盖层怎么裁切（dadPose 路径、缩放基准），
+       src/ui/home.js 说明背景画在哪、标题 Logo 画在哪。
+    任何一步缺失都退回默认值或跳过该层；连线上页面都读不到时抛异常，由调用方兜底。
+    """
+    ts = int(dt.datetime.now().timestamp())
+    raw = f"{RAW_BASE}/{repo}/{branch}/src"
+
+    page = fetch_text(f"{pages_url}index.html?t={ts}")
+    m = re.search(r"(?:const|let|var)\s+urls\s*=\s*(\[[^\]]*\])", page)
+    if not m:
+        raise RuntimeError("线上页面里没有找到 urls 素材列表")
+    urls = json.loads(m.group(1))
+    urls_by_stem = {}
+    for u in urls:
+        if isinstance(u, str):
+            urls_by_stem[_stem(u)] = urllib.parse.urljoin(pages_url, u)
+
+    def grab(url):
+        try:
+            return fetch_text(f"{url}?t={ts}")
+        except Exception as e:
+            print(f"  ! {repo}：{url.rsplit('/', 2)[-1]} 读取失败（{e}）", file=sys.stderr)
+            return ""
+
+    art = []
+    try:
+        manifest = json.loads(fetch_text(f"{raw}/manifest.json?t={ts}"))
+        art = [p for p in manifest.get("art", []) if isinstance(p, str)]
+    except Exception as e:
+        print(f"  ! {repo}：manifest.json 读取失败（{e}）", file=sys.stderr)
+    sprites = grab(f"{raw}/art/sprites.js")
+    home = grab(f"{raw}/ui/home.js")
+
+    # 按文件名先猜一轮（素材都在 cover/ 下：logo 是标题，reference/dad 是原画覆盖层，其余是背景）
+    cover_parts = [p for p in art if p.startswith("cover/")]
+    bg_path = next((p for p in cover_parts if not any(k in p for k in ("logo", "reference", "dad"))), None)
+    logo_path = next((p for p in cover_parts if "logo" in p), None)
+    overlay_path = next((p for p in cover_parts if "reference" in p or "dad" in p), None)
+
+    def art_path(snippet, pattern):
+        mm = re.search(pattern, snippet, re.S) if snippet else None
+        if not mm:
+            return None
+        try:
+            p = art[int(mm.group(1))]
+        except (ValueError, IndexError):
+            return None
+        return p if p.startswith("cover/") else None
+
+    # 以游戏源码里的 art 索引为准：coverArt 里第一张是背景，裁切后叠的是覆盖层
+    bg_box = dict(COVER_DEFAULT_BG_BOX)
+    art_w, art_h = COVER_DEFAULT_ART_SIZE
+    clip = None
+    ca = re.search(r"function\s+coverArt\s*\([^)]*\)\s*\{(.*?)\}", sprites, re.S) if sprites else None
+    if ca:
+        body = ca.group(1)
+        bg_path = art_path(body, r"drawImage\(\s*art\[(\d+)\]\s*,\s*x\s*,\s*y\s*,\s*w\s*,\s*h\s*\)") or bg_path
+        overlay_path = art_path(body, r"clip\(\s*\w+\s*\)\s*;\s*c\.drawImage\(\s*art\[(\d+)\]") or overlay_path
+        mm = re.search(r"scale\(\s*w\s*/\s*([\d.]+)\s*,\s*h\s*/\s*([\d.]+)\s*\)", body)
+        if mm:
+            art_w, art_h = float(mm.group(1)), float(mm.group(2))
+        cm = re.search(r"clip\(\s*([A-Za-z_$][\w$]*)\s*\)", body)
+        if cm:
+            pm = re.search(
+                re.escape(cm.group(1)) + r"\s*=\s*new\s+Path2D\(\s*(['\"])(.+?)\1\s*\)", sprites, re.S
+            )
+            if pm:
+                clip = pm.group(2)
+
+    logo_pose = dict(COVER_DEFAULT_LOGO_POSE)
+    if home:
+        cc = re.search(
+            r"coverArt\(\s*(-?[\d.]+)\s*(?:\+[^,]*)?,\s*(-?[\d.]+)\s*(?:\+[^,]*)?,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)",
+            home,
+        )
+        if cc:
+            bg_box = {"x": float(cc.group(1)), "y": float(cc.group(2)), "w": float(cc.group(3)), "h": float(cc.group(4))}
+        lm = re.search(
+            r"at\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([^,]+?)\s*,\s*\(\)\s*=>\s*c\.drawImage\(\s*art\[(\d+)\]"
+            r"\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*\)",
+            home,
+        )
+        if lm:
+            logo_path = art_path(lm.group(0), r"art\[(\d+)\]") or logo_path
+            logo_pose = {
+                "x": float(lm.group(1)),
+                "y": float(lm.group(2)),
+                "rot": _leading_num(lm.group(3), COVER_DEFAULT_LOGO_POSE["rot"]),
+                "dx": float(lm.group(5)),
+                "dy": float(lm.group(6)),
+                "w": float(lm.group(7)),
+                "h": float(lm.group(8)),
+            }
+
+    def url_of(path):
+        return urls_by_stem.get(_stem(path)) if path else None
+
+    return {
+        "repo": repo,
+        "pages": pages_url,
+        "branch": branch,
+        "bg": url_of(bg_path),
+        "logo": url_of(logo_path),
+        "overlay": url_of(overlay_path) if clip else None,
+        "clip": clip,
+        "bg_box": bg_box,
+        "art_size": (art_w, art_h),
+        "logo_pose": logo_pose,
+    }
+
+
+def attach_live_covers(repos):
+    """给配置了 live_cover 的游戏实时取封面组成；失败时退回只显示兜底背景图。"""
+    by_name = {r["full_name"]: r for r in repos}
+    for full, meta in GAMES.items():
+        if not meta.get("live_cover"):
+            continue
+        r = by_name.get(full)
+        if not r or not r.get("pages_url"):
+            continue
+        branch = r.get("pages_branch") or "main"
+        try:
+            spec = discover_live_cover(full, r["pages_url"], branch)
+            if not spec.get("bg"):
+                raise RuntimeError("素材地址里找不到封面背景图")
+        except Exception as e:
+            print(f"  ! {full}：实时封面获取失败（{e}）", file=sys.stderr)
+            fb = meta.get("fallback_cover")
+            if not fb:
+                continue
+            spec = {
+                "repo": full,
+                "pages": r["pages_url"],
+                "branch": branch,
+                "bg": urllib.parse.urljoin(r["pages_url"], fb),
+                "logo": None,
+                "overlay": None,
+                "clip": None,
+                "bg_box": {"x": 0.0, "y": 0.0, "w": 1280.0, "h": 720.0},
+                "art_size": (1280.0, 720.0),
+                "logo_pose": dict(COVER_DEFAULT_LOGO_POSE),
+            }
+        r["cover_spec"] = spec
+        layers = sum(1 for k in ("bg", "overlay", "logo") if spec.get(k))
+        print(f"  · {full}：封面 {layers} 层（背景 {_stem(spec['bg'])}）")
 
 
 # ---------------------------------------------------------------- 数据整理
@@ -432,16 +629,16 @@ img { max-width: 100%; }
 /* 小游戏卡片 */
 .games { display: grid; gap: 28px; }
 .games + .repos { margin-top: 28px; }
-.game-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
+.game-card { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
 .game-card.no-cover { grid-template-columns: minmax(0, 1fr); }
 .game-card.no-cover .game-cover { display: none; }
-.game-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 44px 42px 38px; }
-.game-title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 2.6rem); font-weight: 500; line-height: 1.16; letter-spacing: -.015em; }
-.game-desc { max-width: 24em; margin: 16px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.85; }
-.game-note { margin: 16px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
-.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 32px; }
-.game-cover { position: relative; min-height: 300px; background: var(--surface-warm); }
-.game-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; }
+.game-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 28px 32px 26px 36px; }
+.game-title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(1.65rem, 2.5vw, 2.05rem); font-weight: 500; line-height: 1.2; letter-spacing: -.012em; }
+.game-desc { max-width: 22em; margin: 10px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+.game-note { margin: 8px 0 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.65; }
+.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 22px; }
+.game-cover { order: -1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 18px; background: var(--surface-warm); }
+.cover-art { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 1px 2px rgba(20, 20, 19, .08), 0 14px 30px -16px rgba(20, 20, 19, .45); }
 
 /* 仓库列表 */
 .repos { margin: 0; padding: 0; border-top: 1px solid var(--line-strong); list-style: none; }
@@ -495,8 +692,9 @@ img { max-width: 100%; }
 @media (max-width: 800px) {
   .hero { padding-top: 56px; padding-bottom: 48px; }
   .game-card { grid-template-columns: minmax(0, 1fr); }
-  .game-cover { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
-  .game-body { padding: 28px 26px 26px; }
+  .game-cover { padding: 0; }
+  .cover-art { border-radius: 0; box-shadow: none; }
+  .game-body { padding: 24px 26px 26px; }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 20px; }
@@ -588,6 +786,127 @@ SITE_JS = r"""
     }, { rootMargin: '-90px 0px -62% 0px', threshold: 0 });
     sections.forEach(function (s) { io.observe(s); });
   }
+
+  // 实时封面：每次打开页面都去游戏的线上页面与源码里读一次，
+  // 拿到最新的素材地址（带内容哈希）与版式后就地更新卡片里的 SVG。
+  // 任何一步失败都保留同步时渲染好的封面，不影响页面。
+  (function hydrateLiveCovers() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-live-cover]'));
+    if (!cards.length || !window.fetch || !window.Promise) return;
+    var stamp = Date.now();
+    function grab(url) {
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
+    }
+    function soft(url) { return grab(url).catch(function () { return ''; }); }
+    function basename(p) { return p.split('?')[0].split('/').pop(); }
+    function stem(p) { var n = basename(p), i = n.lastIndexOf('.'); return i > 0 ? n.slice(0, i) : n; }
+    function leadingNum(expr, fallback) {
+      var m = /^\s*([+-]?(?:\d+\.?\d*|\.\d+))/.exec(expr || '');
+      return m ? parseFloat(m[1]) : fallback;
+    }
+    function setAttr(el, name, value) {
+      if (el && el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
+    }
+
+    cards.forEach(function (card) {
+      var repo = card.getAttribute('data-live-cover');
+      var pages = card.getAttribute('data-pages');
+      var branch = card.getAttribute('data-branch') || 'main';
+      var svg = card.querySelector('.cover-art');
+      if (!repo || !pages || !svg) return;
+      var raw = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/src';
+      Promise.all([
+        grab(pages + 'index.html?t=' + stamp),
+        soft(raw + '/manifest.json?t=' + stamp),
+        soft(raw + '/art/sprites.js?t=' + stamp),
+        soft(raw + '/ui/home.js?t=' + stamp)
+      ]).then(function (res) {
+        var page = res[0] || '', manifestTxt = res[1] || '', sprites = res[2] || '', home = res[3] || '';
+        var um = /(?:const|let|var)\s+urls\s*=\s*(\[[^\]]*\])/.exec(page);
+        if (!um) return;
+        var urls;
+        try { urls = JSON.parse(um[1]); } catch (e) { return; }
+        if (!Array.isArray(urls)) return;
+        var byStem = {};
+        urls.forEach(function (u) {
+          if (typeof u !== 'string') return;
+          try { byStem[stem(u)] = new URL(u, pages).href; } catch (e) {}
+        });
+        var art = [];
+        try { art = (JSON.parse(manifestTxt) || {}).art || []; } catch (e) { art = []; }
+        if (!Array.isArray(art)) art = [];
+        function artAt(idx) {
+          var i = parseInt(idx, 10);
+          return (i >= 0 && i < art.length && typeof art[i] === 'string' && art[i].indexOf('cover/') === 0) ? art[i] : null;
+        }
+        var coverParts = art.filter(function (p) { return typeof p === 'string' && p.indexOf('cover/') === 0; });
+        var bgPath = coverParts.filter(function (p) { return !/logo|reference|dad/.test(p); })[0] || null;
+        var logoPath = coverParts.filter(function (p) { return p.indexOf('logo') >= 0; })[0] || null;
+        var overlayPath = coverParts.filter(function (p) { return /reference|dad/.test(p); })[0] || null;
+
+        var clip = null, aw = 0, ah = 0, bgBox = null, pose = null, mm;
+        var ca = /function\s+coverArt\s*\([^)]*\)\s*\{([\s\S]*?)\}/.exec(sprites);
+        if (ca) {
+          var body = ca[1];
+          mm = /drawImage\(\s*art\[(\d+)\]\s*,\s*x\s*,\s*y\s*,\s*w\s*,\s*h\s*\)/.exec(body);
+          if (mm && artAt(mm[1])) bgPath = artAt(mm[1]);
+          mm = /clip\(\s*\w+\s*\)\s*;\s*c\.drawImage\(\s*art\[(\d+)\]/.exec(body);
+          if (mm && artAt(mm[1])) overlayPath = artAt(mm[1]);
+          mm = /scale\(\s*w\s*\/\s*([\d.]+)\s*,\s*h\s*\/\s*([\d.]+)\s*\)/.exec(body);
+          if (mm) { aw = parseFloat(mm[1]); ah = parseFloat(mm[2]); }
+          mm = /clip\(\s*([A-Za-z_$][\w$]*)\s*\)/.exec(body);
+          if (mm) {
+            var pname = mm[1].replace(/\$/g, '\\$');
+            var pm = new RegExp(pname + '\\s*=\\s*new\\s+Path2D\\(\\s*([\'"])([\\s\\S]*?)\\1\\s*\\)').exec(sprites);
+            if (pm) clip = pm[2];
+          }
+        }
+        if (home) {
+          mm = /coverArt\(\s*(-?[\d.]+)\s*(?:\+[^,]*)?,\s*(-?[\d.]+)\s*(?:\+[^,]*)?,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/.exec(home);
+          if (mm) bgBox = { x: parseFloat(mm[1]), y: parseFloat(mm[2]), w: parseFloat(mm[3]), h: parseFloat(mm[4]) };
+          mm = /at\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([^,]+?)\s*,\s*\(\)\s*=>\s*c\.drawImage\(\s*art\[(\d+)\]\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*\)/.exec(home);
+          if (mm) {
+            if (artAt(mm[4])) logoPath = artAt(mm[4]);
+            pose = {
+              x: parseFloat(mm[1]), y: parseFloat(mm[2]), rot: leadingNum(mm[3], -0.063),
+              dx: parseFloat(mm[5]), dy: parseFloat(mm[6]), w: parseFloat(mm[7]), h: parseFloat(mm[8])
+            };
+          }
+        }
+
+        var bgEl = svg.querySelector('.cover-bg');
+        var bgUrl = bgPath ? byStem[stem(bgPath)] : null;
+        if (bgEl && bgUrl) setAttr(bgEl, 'href', bgUrl);
+        if (bgEl && bgBox) {
+          setAttr(bgEl, 'x', bgBox.x); setAttr(bgEl, 'y', bgBox.y);
+          setAttr(bgEl, 'width', bgBox.w); setAttr(bgEl, 'height', bgBox.h);
+        }
+
+        var ovEl = svg.querySelector('.cover-overlay');
+        var ovUrl = overlayPath ? byStem[stem(overlayPath)] : null;
+        if (ovEl && ovUrl) setAttr(ovEl, 'href', ovUrl);
+        if (clip) setAttr(svg.querySelector('.cover-clip-d'), 'd', clip);
+        if (ovEl && aw && ah && bgBox) {
+          setAttr(
+            svg.querySelector('.cover-overlay-wrap'), 'transform',
+            'translate(' + bgBox.x + ' ' + bgBox.y + ') scale(' + (bgBox.w / aw).toFixed(6) + ' ' + (bgBox.h / ah).toFixed(6) + ')'
+          );
+        }
+
+        var logoEl = svg.querySelector('.cover-logo');
+        var logoUrl = logoPath ? byStem[stem(logoPath)] : null;
+        if (logoEl && logoUrl) setAttr(logoEl, 'href', logoUrl);
+        if (logoEl && pose) {
+          setAttr(svg.querySelector('.cover-logo-wrap'), 'transform', 'translate(' + pose.x + ' ' + pose.y + ') rotate(' + (pose.rot * 180 / Math.PI).toFixed(4) + ')');
+          setAttr(logoEl, 'x', pose.dx); setAttr(logoEl, 'y', pose.dy);
+          setAttr(logoEl, 'width', pose.w); setAttr(logoEl, 'height', pose.h);
+        }
+      }).catch(function () {});
+    });
+  })();
 })();
 """
 
@@ -635,6 +954,52 @@ def render_repo_item(r, group):
     )
 
 
+def _fmt(v):
+    return f"{v:g}" if isinstance(v, float) else str(v)
+
+
+def cover_svg(spec, title):
+    """把封面图层拼成一张内联 SVG（与游戏标题页的静态画面一致）。
+
+    图层与 canvas 里的顺序相同：背景铺满 → 按裁切路径叠上原画覆盖层 → 旋转叠上标题 Logo。
+    打开页面后，前端脚本还会重新取一次最新素材地址并就地替换这些属性。
+    """
+    clip_id = "cover-clip-" + re.sub(r"[^a-z0-9]+", "-", spec["repo"].lower())
+    box, pose = spec["bg_box"], spec["logo_pose"]
+    aw, ah = spec["art_size"]
+    has_overlay = bool(spec.get("overlay") and spec.get("clip"))
+    defs = ""
+    if has_overlay:
+        defs = (
+            f'<defs><clipPath id="{clip_id}"><path class="cover-clip-d" '
+            f'd="{esc(spec["clip"])}"/></clipPath></defs>'
+        )
+    layers = [
+        f'<image class="cover-bg" href="{esc(spec["bg"])}" x="{_fmt(box["x"])}" y="{_fmt(box["y"])}" '
+        f'width="{_fmt(box["w"])}" height="{_fmt(box["h"])}" preserveAspectRatio="none"/>'
+    ]
+    if has_overlay and aw and ah:
+        sx, sy = box["w"] / aw, box["h"] / ah
+        layers.append(
+            f'<g class="cover-overlay-wrap" transform="translate({_fmt(box["x"])} {_fmt(box["y"])}) '
+            f'scale({sx:.6f} {sy:.6f})">'
+            f'<image class="cover-overlay" href="{esc(spec["overlay"])}" width="{_fmt(aw)}" height="{_fmt(ah)}" '
+            f'preserveAspectRatio="none" clip-path="url(#{clip_id})"/></g>'
+        )
+    if spec.get("logo"):
+        rot = math.degrees(pose["rot"])
+        layers.append(
+            f'<g class="cover-logo-wrap" transform="translate({_fmt(pose["x"])} {_fmt(pose["y"])}) rotate({rot:.4f})">'
+            f'<image class="cover-logo" href="{esc(spec["logo"])}" x="{_fmt(pose["dx"])}" y="{_fmt(pose["dy"])}" '
+            f'width="{_fmt(pose["w"])}" height="{_fmt(pose["h"])}" preserveAspectRatio="none"/></g>'
+        )
+    return (
+        f'<svg class="cover-art" viewBox="0 0 1280 720" width="1280" height="720" role="img" '
+        f'aria-label="{esc(title)} 最新封面" xmlns="http://www.w3.org/2000/svg">'
+        f'{defs}{"".join(layers)}</svg>'
+    )
+
+
 def render_game_card(r, group):
     meta = GAMES.get(r["full_name"], {})
     title = meta.get("name") or r["name"]
@@ -643,12 +1008,15 @@ def render_game_card(r, group):
     pages = r.get("pages_url")
 
     cover = ""
-    if meta.get("cover") and pages:
-        cover_url = urllib.parse.urljoin(pages, meta["cover"])
-        cover = (
-            f'<div class="game-cover"><img src="{esc(cover_url)}" alt="" loading="lazy" '
-            f"onerror=\"this.closest('.game-card').classList.add('no-cover');this.remove()\"></div>"
+    live_attrs = ""
+    spec = r.get("cover_spec")
+    if spec and spec.get("bg"):
+        live_attrs = (
+            f' data-live-cover="{esc(spec["repo"])}"'
+            f' data-pages="{esc(spec["pages"])}"'
+            f' data-branch="{esc(spec["branch"])}"'
         )
+        cover = f'<div class="game-cover">{cover_svg(spec, title)}</div>'
 
     actions = []
     if pages:
@@ -659,7 +1027,7 @@ def render_game_card(r, group):
     note_html = f'<p class="game-note">{esc(note)}</p>' if note else ""
     no_cover = " no-cover" if not cover else ""
     return (
-        f'\n        <article class="game-card{no_cover}" data-search="{esc(blob)}">'
+        f'\n        <article class="game-card{no_cover}" data-search="{esc(blob)}"{live_attrs}>'
         f'\n          <div class="game-body">'
         f'\n            <h3 class="game-title">{esc(title)}</h3>'
         f'\n            <p class="game-desc">{esc(desc)}</p>'
@@ -786,6 +1154,7 @@ def main():
     tok = token()
     repos = list_public_repos(tok)
     attach_pages(repos, tok)
+    attach_live_covers(repos)
     groups = build_groups(repos)
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
 

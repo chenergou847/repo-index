@@ -127,16 +127,16 @@ img { max-width: 100%; }
 /* 小游戏卡片 */
 .games { display: grid; gap: 28px; }
 .games + .repos { margin-top: 28px; }
-.game-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
+.game-card { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
 .game-card.no-cover { grid-template-columns: minmax(0, 1fr); }
 .game-card.no-cover .game-cover { display: none; }
-.game-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 44px 42px 38px; }
-.game-title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 2.6rem); font-weight: 500; line-height: 1.16; letter-spacing: -.015em; }
-.game-desc { max-width: 24em; margin: 16px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.85; }
-.game-note { margin: 16px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
-.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 32px; }
-.game-cover { position: relative; min-height: 300px; background: var(--surface-warm); }
-.game-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; }
+.game-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 28px 32px 26px 36px; }
+.game-title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(1.65rem, 2.5vw, 2.05rem); font-weight: 500; line-height: 1.2; letter-spacing: -.012em; }
+.game-desc { max-width: 22em; margin: 10px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+.game-note { margin: 8px 0 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.65; }
+.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 22px; }
+.game-cover { order: -1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 18px; background: var(--surface-warm); }
+.cover-art { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 1px 2px rgba(20, 20, 19, .08), 0 14px 30px -16px rgba(20, 20, 19, .45); }
 
 /* 仓库列表 */
 .repos { margin: 0; padding: 0; border-top: 1px solid var(--line-strong); list-style: none; }
@@ -190,8 +190,9 @@ img { max-width: 100%; }
 @media (max-width: 800px) {
   .hero { padding-top: 56px; padding-bottom: 48px; }
   .game-card { grid-template-columns: minmax(0, 1fr); }
-  .game-cover { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
-  .game-body { padding: 28px 26px 26px; }
+  .game-cover { padding: 0; }
+  .cover-art { border-radius: 0; box-shadow: none; }
+  .game-body { padding: 24px 26px 26px; }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 20px; }
@@ -233,8 +234,8 @@ img { max-width: 100%; }
       <h1>仓库导航<span class="title-period" aria-hidden="true">。</span></h1>
       <p class="lede">这里收着 chenergou847 的公开仓库：游戏策划作品集、战斗与系统拆解、玩家社区与政策研究，还有打开浏览器就能玩的小游戏。按类别摆好，也可以直接搜。</p>
       <div class="stats" role="list" aria-label="概览">
-        <div class="stat" role="listitem"><span class="stat-num">15</span><span class="stat-label">个公开仓库</span></div>
-        <div class="stat" role="listitem"><span class="stat-num">5</span><span class="stat-label">个分类</span></div>
+        <div class="stat" role="listitem"><span class="stat-num">14</span><span class="stat-label">个公开仓库</span></div>
+        <div class="stat" role="listitem"><span class="stat-num">4</span><span class="stat-label">个分类</span></div>
         <div class="stat" role="listitem"><span class="stat-num">8</span><span class="stat-label">个可在线阅读</span></div>
       </div>
     </div>
@@ -243,7 +244,7 @@ img { max-width: 100%; }
     <div class="layout">
       <nav class="toc" aria-label="分类导航">
         <p class="toc-label">分类</p>
-        <ol><li><a href="#mini-games"><span>小游戏合集</span><span class="n">1</span></a></li><li><a href="#game-design"><span>游戏策划</span><span class="n">6</span></a></li><li><a href="#game-ops"><span>游戏运营</span><span class="n">2</span></a></li><li><a href="#social-science"><span>社科与政策研究</span><span class="n">5</span></a></li><li><a href="#fork"><span>Fork 自他人</span><span class="n">1</span></a></li></ol>
+        <ol><li><a href="#mini-games"><span>小游戏合集</span><span class="n">1</span></a></li><li><a href="#game-design"><span>游戏策划</span><span class="n">6</span></a></li><li><a href="#game-ops"><span>游戏运营</span><span class="n">2</span></a></li><li><a href="#social-science"><span>社科与政策研究</span><span class="n">5</span></a></li></ol>
       </nav>
       <div class="sections">
       <section class="group" id="mini-games" aria-labelledby="t-mini-games">
@@ -252,12 +253,12 @@ img { max-width: 100%; }
           <p class="group-desc">点击「在线游玩」即可在浏览器中开玩。</p>
         </header>
         <div class="games">
-        <article class="game-card" data-search="基米的晚宴 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 免费游玩，无需账号，支持鼠标、键盘与触屏 chenergou847/cat-food-riot github-pages group-mini-games html5-game 小游戏合集 点击「在线游玩」即可在浏览器中开玩。">
+        <article class="game-card" data-search="基米的晚宴 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 免费游玩，无需账号，支持鼠标、键盘与触屏 chenergou847/cat-food-riot github-pages group-mini-games html5-game 小游戏合集 点击「在线游玩」即可在浏览器中开玩。" data-live-cover="chenergou847/cat-food-riot" data-pages="https://chenergou847.github.io/cat-food-riot/" data-branch="main">
           <div class="game-body">
             <h3 class="game-title">基米的晚宴</h3>
             <p class="game-desc">三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。</p><p class="game-note">免费游玩，无需账号，支持鼠标、键盘与触屏</p>
             <div class="game-actions"><a class="pill pill-primary pill-lg" href="https://chenergou847.github.io/cat-food-riot/" target="_blank" rel="noopener">在线游玩 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost pill-lg" href="https://github.com/chenergou847/cat-food-riot" target="_blank" rel="noopener">查看源码 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
-          </div><div class="game-cover"><img src="https://chenergou847.github.io/cat-food-riot/assets/paris-g.webp" alt="" loading="lazy" onerror="this.closest('.game-card').classList.add('no-cover');this.remove()"></div>
+          </div><div class="game-cover"><svg class="cover-art" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="基米的晚宴 最新封面" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cover-clip-chenergou847-cat-food-riot"><path class="cover-clip-d" d="M 448 400 L 645 268 L 750 243 Q 850 180 946 207 Q 1040 234 1156 210 L 1194 299 L 1246 355 L 1197 406 Q 1176 397 1155 384 Q 1114 353 1135 398 Q 1178 464 1183 510 Q 1088 544 1014 633 L 1013 686 L 947 715 L 821 736 L 748 793 L 476 780 Z"/></clipPath></defs><image class="cover-bg" href="https://chenergou847.github.io/cat-food-riot/assets/paris-g.webp?v=78d1da06f2" x="-4" y="-4" width="1288" height="728" preserveAspectRatio="none"/><g class="cover-overlay-wrap" transform="translate(-4 -4) scale(0.770335 0.773645)"><image class="cover-overlay" href="https://chenergou847.github.io/cat-food-riot/assets/dad-reference.webp?v=35d3b06da3" width="1672" height="941" preserveAspectRatio="none" clip-path="url(#cover-clip-chenergou847-cat-food-riot)"/></g><g class="cover-logo-wrap" transform="translate(257 205) rotate(-3.6096)"><image class="cover-logo" href="https://chenergou847.github.io/cat-food-riot/assets/logo-g.webp?v=7f11c6d9c4" x="-207" y="-190" width="414" height="386" preserveAspectRatio="none"/></g></svg></div>
         </article>
 </div>
       </section>
@@ -389,22 +390,6 @@ img { max-width: 100%; }
         </li>
         </ul>
       </section>
-      <section class="group" id="fork" aria-labelledby="t-fork">
-        <header class="group-head">
-          <h2 id="t-fork">Fork 自他人<span class="group-count" aria-label="1 个仓库">1</span></h2>
-          <p class="group-desc">上游他人仓库的二次利用或学习副本。</p>
-        </header>
-        <ul class="repos">
-        <li class="repo" data-search="chenergou847/cyber-ripperdoc 赛博义体诊所 · cyber ripperdoc — 浏览器 3d 义体手术经营游戏（黑客松作品） cyberpunk fork game group-fork three-js fork 自他人 上游他人仓库的二次利用或学习副本。">
-          <div class="repo-main">
-            <h3 class="repo-name"><a href="https://github.com/chenergou847/cyber-ripperdoc" target="_blank" rel="noopener">cyber-ripperdoc</a></h3>
-            <p class="repo-desc">赛博义体诊所 · CYBER RIPPERDOC — 浏览器 3D 义体手术经营游戏（黑客松作品）</p>
-            <div class="repo-meta"><span class="meta-item">更新于 <time datetime="2026-11-08">2026-11-08</time></span><span class="meta-item">Fork 自上游</span><ul class="topics" aria-label="标签"><li>cyberpunk</li><li>fork</li><li>game</li><li>three-js</li></ul></div>
-          </div>
-          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/cyber-ripperdoc" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
-        </li>
-        </ul>
-      </section>
         <div class="empty" id="empty" hidden>
           <p class="empty-title">没有找到匹配的仓库</p>
           <p class="empty-hint">换个关键词试试，比如仓库名、分类名，或者 <code>genshin</code>、<code>policy</code>。<button type="button" class="link-btn" id="clear">清除搜索</button></p>
@@ -491,6 +476,127 @@ img { max-width: 100%; }
     }, { rootMargin: '-90px 0px -62% 0px', threshold: 0 });
     sections.forEach(function (s) { io.observe(s); });
   }
+
+  // 实时封面：每次打开页面都去游戏的线上页面与源码里读一次，
+  // 拿到最新的素材地址（带内容哈希）与版式后就地更新卡片里的 SVG。
+  // 任何一步失败都保留同步时渲染好的封面，不影响页面。
+  (function hydrateLiveCovers() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-live-cover]'));
+    if (!cards.length || !window.fetch || !window.Promise) return;
+    var stamp = Date.now();
+    function grab(url) {
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
+    }
+    function soft(url) { return grab(url).catch(function () { return ''; }); }
+    function basename(p) { return p.split('?')[0].split('/').pop(); }
+    function stem(p) { var n = basename(p), i = n.lastIndexOf('.'); return i > 0 ? n.slice(0, i) : n; }
+    function leadingNum(expr, fallback) {
+      var m = /^\s*([+-]?(?:\d+\.?\d*|\.\d+))/.exec(expr || '');
+      return m ? parseFloat(m[1]) : fallback;
+    }
+    function setAttr(el, name, value) {
+      if (el && el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
+    }
+
+    cards.forEach(function (card) {
+      var repo = card.getAttribute('data-live-cover');
+      var pages = card.getAttribute('data-pages');
+      var branch = card.getAttribute('data-branch') || 'main';
+      var svg = card.querySelector('.cover-art');
+      if (!repo || !pages || !svg) return;
+      var raw = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/src';
+      Promise.all([
+        grab(pages + 'index.html?t=' + stamp),
+        soft(raw + '/manifest.json?t=' + stamp),
+        soft(raw + '/art/sprites.js?t=' + stamp),
+        soft(raw + '/ui/home.js?t=' + stamp)
+      ]).then(function (res) {
+        var page = res[0] || '', manifestTxt = res[1] || '', sprites = res[2] || '', home = res[3] || '';
+        var um = /(?:const|let|var)\s+urls\s*=\s*(\[[^\]]*\])/.exec(page);
+        if (!um) return;
+        var urls;
+        try { urls = JSON.parse(um[1]); } catch (e) { return; }
+        if (!Array.isArray(urls)) return;
+        var byStem = {};
+        urls.forEach(function (u) {
+          if (typeof u !== 'string') return;
+          try { byStem[stem(u)] = new URL(u, pages).href; } catch (e) {}
+        });
+        var art = [];
+        try { art = (JSON.parse(manifestTxt) || {}).art || []; } catch (e) { art = []; }
+        if (!Array.isArray(art)) art = [];
+        function artAt(idx) {
+          var i = parseInt(idx, 10);
+          return (i >= 0 && i < art.length && typeof art[i] === 'string' && art[i].indexOf('cover/') === 0) ? art[i] : null;
+        }
+        var coverParts = art.filter(function (p) { return typeof p === 'string' && p.indexOf('cover/') === 0; });
+        var bgPath = coverParts.filter(function (p) { return !/logo|reference|dad/.test(p); })[0] || null;
+        var logoPath = coverParts.filter(function (p) { return p.indexOf('logo') >= 0; })[0] || null;
+        var overlayPath = coverParts.filter(function (p) { return /reference|dad/.test(p); })[0] || null;
+
+        var clip = null, aw = 0, ah = 0, bgBox = null, pose = null, mm;
+        var ca = /function\s+coverArt\s*\([^)]*\)\s*\{([\s\S]*?)\}/.exec(sprites);
+        if (ca) {
+          var body = ca[1];
+          mm = /drawImage\(\s*art\[(\d+)\]\s*,\s*x\s*,\s*y\s*,\s*w\s*,\s*h\s*\)/.exec(body);
+          if (mm && artAt(mm[1])) bgPath = artAt(mm[1]);
+          mm = /clip\(\s*\w+\s*\)\s*;\s*c\.drawImage\(\s*art\[(\d+)\]/.exec(body);
+          if (mm && artAt(mm[1])) overlayPath = artAt(mm[1]);
+          mm = /scale\(\s*w\s*\/\s*([\d.]+)\s*,\s*h\s*\/\s*([\d.]+)\s*\)/.exec(body);
+          if (mm) { aw = parseFloat(mm[1]); ah = parseFloat(mm[2]); }
+          mm = /clip\(\s*([A-Za-z_$][\w$]*)\s*\)/.exec(body);
+          if (mm) {
+            var pname = mm[1].replace(/\$/g, '\\$');
+            var pm = new RegExp(pname + '\\s*=\\s*new\\s+Path2D\\(\\s*([\'"])([\\s\\S]*?)\\1\\s*\\)').exec(sprites);
+            if (pm) clip = pm[2];
+          }
+        }
+        if (home) {
+          mm = /coverArt\(\s*(-?[\d.]+)\s*(?:\+[^,]*)?,\s*(-?[\d.]+)\s*(?:\+[^,]*)?,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/.exec(home);
+          if (mm) bgBox = { x: parseFloat(mm[1]), y: parseFloat(mm[2]), w: parseFloat(mm[3]), h: parseFloat(mm[4]) };
+          mm = /at\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([^,]+?)\s*,\s*\(\)\s*=>\s*c\.drawImage\(\s*art\[(\d+)\]\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*\)/.exec(home);
+          if (mm) {
+            if (artAt(mm[4])) logoPath = artAt(mm[4]);
+            pose = {
+              x: parseFloat(mm[1]), y: parseFloat(mm[2]), rot: leadingNum(mm[3], -0.063),
+              dx: parseFloat(mm[5]), dy: parseFloat(mm[6]), w: parseFloat(mm[7]), h: parseFloat(mm[8])
+            };
+          }
+        }
+
+        var bgEl = svg.querySelector('.cover-bg');
+        var bgUrl = bgPath ? byStem[stem(bgPath)] : null;
+        if (bgEl && bgUrl) setAttr(bgEl, 'href', bgUrl);
+        if (bgEl && bgBox) {
+          setAttr(bgEl, 'x', bgBox.x); setAttr(bgEl, 'y', bgBox.y);
+          setAttr(bgEl, 'width', bgBox.w); setAttr(bgEl, 'height', bgBox.h);
+        }
+
+        var ovEl = svg.querySelector('.cover-overlay');
+        var ovUrl = overlayPath ? byStem[stem(overlayPath)] : null;
+        if (ovEl && ovUrl) setAttr(ovEl, 'href', ovUrl);
+        if (clip) setAttr(svg.querySelector('.cover-clip-d'), 'd', clip);
+        if (ovEl && aw && ah && bgBox) {
+          setAttr(
+            svg.querySelector('.cover-overlay-wrap'), 'transform',
+            'translate(' + bgBox.x + ' ' + bgBox.y + ') scale(' + (bgBox.w / aw).toFixed(6) + ' ' + (bgBox.h / ah).toFixed(6) + ')'
+          );
+        }
+
+        var logoEl = svg.querySelector('.cover-logo');
+        var logoUrl = logoPath ? byStem[stem(logoPath)] : null;
+        if (logoEl && logoUrl) setAttr(logoEl, 'href', logoUrl);
+        if (logoEl && pose) {
+          setAttr(svg.querySelector('.cover-logo-wrap'), 'transform', 'translate(' + pose.x + ' ' + pose.y + ') rotate(' + (pose.rot * 180 / Math.PI).toFixed(4) + ')');
+          setAttr(logoEl, 'x', pose.dx); setAttr(logoEl, 'y', pose.dy);
+          setAttr(logoEl, 'width', pose.w); setAttr(logoEl, 'height', pose.h);
+        }
+      }).catch(function () {});
+    });
+  })();
 })();
 </script>
 </body>

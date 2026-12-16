@@ -4,7 +4,7 @@
 
 游戏策划作品集、系统拆解、社区研究，和打开浏览器就能玩的小游戏。
 
-![公开仓库](https://img.shields.io/badge/%E5%85%AC%E5%BC%80%E4%BB%93%E5%BA%93-15-d97757?style=flat-square&labelColor=141413) ![分类](https://img.shields.io/badge/%E5%88%86%E7%B1%BB-5-6a9bcc?style=flat-square&labelColor=141413) ![在线阅读](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-8-788c5d?style=flat-square&labelColor=141413)
+![公开仓库](https://img.shields.io/badge/%E5%85%AC%E5%BC%80%E4%BB%93%E5%BA%93-14-d97757?style=flat-square&labelColor=141413) ![分类](https://img.shields.io/badge/%E5%88%86%E7%B1%BB-5-6a9bcc?style=flat-square&labelColor=141413) ![在线阅读](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-8-788c5d?style=flat-square&labelColor=141413)
 
 **[打开网页版导航](https://chenergou847.github.io/repo-index/)**
 
@@ -20,8 +20,8 @@
 | [游戏策划](#游戏策划) | 6 | `group-game-design` |
 | [游戏运营](#游戏运营) | 2 | `group-game-ops` |
 | [社科与政策研究](#社科与政策研究) | 5 | `group-social-science` |
-| [Fork 自他人](#fork-自他人) | 1 | `group-fork` |
-| **合计** | **15** | |
+| [Fork 自他人](#fork-自他人) | 0 | `group-fork` |
+| **合计** | **14** | |
 
 ## 小游戏合集
 
@@ -69,9 +69,7 @@
 
 > 上游他人仓库的二次利用或学习副本。
 
-| 仓库 | 说明 | 在线阅读 | 语言 | 更新 |
-| :--- | :--- | :--- | :--- | :--- |
-| [cyber-ripperdoc](https://github.com/chenergou847/cyber-ripperdoc) ⑂ | 赛博义体诊所 · CYBER RIPPERDOC — 浏览器 3D 义体手术经营游戏（黑客松作品）<br><sub>`cyberpunk`, `fork`, `game`, `three-js`</sub> | — | — | 2026-11-08 |
+_暂无公开仓库_
 
 ---
 
