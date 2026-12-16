@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262624" media="(prefers-color-scheme: dark)">
+<title>仓库导航 · chenergou847</title>
+<meta name="description" content="chenergou847 的公开仓库导航：游戏策划作品集、系统拆解、社区研究，和打开浏览器就能玩的小游戏。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23d97757%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23faf9f5%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2021h28M18%2032h28M18%2043h16%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface-warm: #f0eee6;
+  --ink: #141413;
+  --ink-2: #57554f;
+  --ink-3: #6b6960;
+  --line: #e8e6dc;
+  --line-strong: #d8d5ca;
+  --clay: #d97757;
+  --clay-text: #a94e2c;
+  --clay-btn: #d97757;
+  --clay-btn-hover: #cd6a4a;
+  --chip-bg: #f3f1ea;
+  --shadow: 0 1px 2px rgba(20, 20, 19, .04), 0 18px 40px -20px rgba(20, 20, 19, .18);
+  --font-display: "Lora", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, "SimSun", serif;
+  --font-sans: "Poppins", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --container: 1120px;
+  --pill: 999px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262624;
+    --surface: #30302e;
+    --surface-warm: #34332f;
+    --ink: #f5f4ef;
+    --ink-2: #c9c5bb;
+    --ink-3: #a6a299;
+    --line: #3d3c39;
+    --line-strong: #4d4b46;
+    --clay: #e08a6a;
+    --clay-text: #e9a084;
+    --clay-btn: #e08a6a;
+    --clay-btn-hover: #ea9b7e;
+    --chip-bg: #34332f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -20px rgba(0, 0, 0, .55);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 98px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection { background: #f3d3c4; color: #141413; }
+@media (prefers-color-scheme: dark) { ::selection { background: #6b4333; color: #faf9f5; } }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 6px; }
+img { max-width: 100%; }
+.wrap { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 32px; }
+.skip { position: absolute; left: -9999px; top: 0; }
+.skip:focus { left: 16px; top: 12px; z-index: 100; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 14px; text-decoration: none; }
+
+/* 顶栏 */
+.topbar { position: sticky; top: 0; z-index: 50; background: var(--bg); }
+@supports (backdrop-filter: blur(1px)) {
+  .topbar {
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+}
+.topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); opacity: 0; transition: opacity .2s ease; }
+.topbar.is-stuck::after { opacity: 1; }
+.topbar-inner { display: flex; align-items: center; gap: 24px; height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--ink); font-size: 15.5px; font-weight: 500; letter-spacing: .01em; text-decoration: none; white-space: nowrap; }
+.brand-sub { color: var(--ink-3); font-weight: 400; }
+.search { position: relative; flex: 0 1 300px; min-width: 0; margin-left: auto; }
+.search > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.search input { width: 100%; height: 40px; padding: 0 38px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: var(--surface); color: var(--ink); font: 400 14px/1 var(--font-sans); outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.search input::placeholder { color: var(--ink-3); opacity: 1; }
+.search input:focus { border-color: var(--clay); box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 22%, transparent); }
+.search kbd { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--chip-bg); color: var(--ink-3); font: 500 11px/1.2 var(--font-sans); pointer-events: none; }
+
+/* 首屏 */
+.hero { padding-top: 92px; padding-bottom: 68px; }
+.hero h1 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(3.1rem, 7vw, 5.25rem); font-weight: 500; line-height: 1.04; letter-spacing: -.02em; }
+.title-period { color: var(--clay); }
+.lede { margin: 28px 0 0; max-width: 33em; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.9; text-wrap: pretty; }
+.stats { display: flex; flex-wrap: wrap; gap: 20px 48px; max-width: 600px; margin: 44px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.stat { display: flex; flex-direction: column; gap: 7px; }
+.stat-num { color: var(--ink); font-family: var(--font-display); font-size: 2rem; font-weight: 500; line-height: 1; letter-spacing: -.01em; }
+.stat-label { color: var(--ink-3); font-size: 13px; letter-spacing: .02em; }
+
+/* 两栏：目录 + 分类 */
+.layout { display: grid; grid-template-columns: 204px minmax(0, 1fr); gap: 72px; align-items: start; padding-bottom: 104px; }
+.toc { position: sticky; top: 98px; }
+.toc-label { margin: 0 0 14px; color: var(--ink-3); font-size: 12.5px; letter-spacing: .04em; }
+.toc ol { display: grid; gap: 2px; margin: 0; padding: 0; border-left: 1px solid var(--line); list-style: none; }
+.toc a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-left: -1px; padding: 9px 8px 9px 18px; border-left: 2px solid transparent; color: var(--ink-2); font-size: 14px; line-height: 1.45; text-decoration: none; transition: color .15s ease, border-color .15s ease; }
+.toc a:hover { color: var(--ink); }
+.toc a.is-active { color: var(--ink); border-left-color: var(--clay); font-weight: 500; }
+.toc .n { color: var(--ink-3); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* 分类 */
+.group { scroll-margin-top: 98px; }
+.group + .group { margin-top: 88px; }
+.group-head { margin-bottom: 24px; }
+.group-head h2 { display: flex; align-items: center; gap: 14px; margin: 0; font-family: var(--font-display); font-size: clamp(1.75rem, 2.8vw, 2.3rem); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; }
+.group-count { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--chip-bg); color: var(--ink-2); font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.group-desc { margin: 10px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+.group-empty { margin: 0; padding: 28px 0; border-top: 1px solid var(--line-strong); color: var(--ink-3); font-size: 14.5px; }
+
+/* 小游戏卡片 */
+.games { display: grid; gap: 28px; }
+.games + .repos { margin-top: 28px; }
+.game-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
+.game-card.no-cover { grid-template-columns: minmax(0, 1fr); }
+.game-card.no-cover .game-cover { display: none; }
+.game-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 44px 42px 38px; }
+.game-title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 2.6rem); font-weight: 500; line-height: 1.16; letter-spacing: -.015em; }
+.game-desc { max-width: 24em; margin: 16px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.85; }
+.game-note { margin: 16px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 32px; }
+.game-cover { position: relative; min-height: 300px; background: var(--surface-warm); }
+.game-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; }
+
+/* 仓库列表 */
+.repos { margin: 0; padding: 0; border-top: 1px solid var(--line-strong); list-style: none; }
+.repo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 32px; align-items: start; padding: 28px 0; }
+.repo + .repo { border-top: 1px solid var(--line); }
+.repo-name { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.4; letter-spacing: -.005em; }
+.repo-name a { padding-bottom: 2px; color: var(--ink); text-decoration: none; background-image: linear-gradient(var(--clay), var(--clay)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 1.5px; transition: background-size .22s ease, color .15s ease; }
+.repo-name a:hover, .repo-name a:focus-visible { color: var(--clay-text); background-size: 100% 1.5px; }
+.repo-desc { max-width: 62ch; margin: 8px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.8; text-wrap: pretty; }
+.repo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; color: var(--ink-3); font-size: 12.5px; }
+.meta-item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.lang-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); }
+.topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.topics li { padding: 3px 9px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--chip-bg); color: var(--ink-2); font-size: 11.5px; line-height: 1.35; letter-spacing: .01em; }
+.repo-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-top: 2px; }
+
+/* 按钮 */
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 15px; border: 1px solid transparent; border-radius: var(--pill); font-family: var(--font-sans); font-size: 13px; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.pill svg { flex: none; transition: transform .18s ease; }
+.pill:hover svg { transform: translate(1.5px, -1.5px); }
+.pill-primary { background: var(--clay-btn); color: #141413; font-weight: 600; }
+.pill-primary:hover { background: var(--clay-btn-hover); }
+.pill-ghost { border-color: var(--line-strong); background: transparent; color: var(--ink); }
+.pill-ghost:hover { border-color: var(--ink); background: var(--surface); }
+.pill-lg { height: 44px; padding: 0 20px; gap: 8px; font-size: 14px; }
+
+/* 空状态与页脚 */
+.empty { padding: 20px 0 8px; }
+.empty-title { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; }
+.empty-hint { margin: 0; color: var(--ink-3); font-size: 14px; line-height: 1.8; }
+.empty code, .footer code { padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--chip-bg); font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-size: .88em; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--clay-text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.footer { padding: 36px 0 56px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.8; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; }
+.footer p { max-width: 48em; margin: 0; }
+.footer-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; white-space: nowrap; }
+.footer a { color: var(--ink-2); text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.footer a:hover { color: var(--clay-text); text-decoration-color: currentColor; }
+
+/* 响应式 */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-bottom: 80px; }
+  .toc { position: static; }
+  .toc-label { display: none; }
+  .toc ol { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; border-left: 0; scrollbar-width: none; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; }
+  .toc a { gap: 8px; margin: 0; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: transparent; white-space: nowrap; }
+  .toc a.is-active { border-color: var(--clay); background: var(--surface); }
+}
+@media (max-width: 800px) {
+  .hero { padding-top: 56px; padding-bottom: 48px; }
+  .game-card { grid-template-columns: minmax(0, 1fr); }
+  .game-cover { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
+  .game-body { padding: 28px 26px 26px; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 20px; }
+  .topbar-inner { gap: 14px; height: 62px; }
+  .brand-sub { display: none; }
+  .search { flex: 1 1 auto; }
+  .search kbd { display: none; }
+  .search input { padding-right: 14px; }
+  .hero { padding-top: 40px; padding-bottom: 40px; }
+  .lede { margin-top: 20px; font-size: 1rem; line-height: 1.85; }
+  .stats { gap: 18px 32px; margin-top: 32px; padding-top: 24px; }
+  .stat-num { font-size: 1.7rem; }
+  .group + .group { margin-top: 64px; }
+  .repo { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px 0; }
+  .repo-side { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="chenergou847 仓库导航"><span>chenergou847</span><span class="brand-sub">/ 仓库导航</span></a>
+    <div class="search" role="search">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+      <label class="skip" for="q">搜索仓库</label>
+      <input id="q" type="search" placeholder="搜索仓库、说明或标签" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero wrap" id="top">
+    <div class="hero-copy">
+      <h1>仓库导航<span class="title-period" aria-hidden="true">。</span></h1>
+      <p class="lede">这里收着 chenergou847 的公开仓库：游戏策划作品集、战斗与系统拆解、玩家社区与政策研究，还有打开浏览器就能玩的小游戏。按类别摆好，也可以直接搜。</p>
+      <div class="stats" role="list" aria-label="概览">
+        <div class="stat" role="listitem"><span class="stat-num">15</span><span class="stat-label">个公开仓库</span></div>
+        <div class="stat" role="listitem"><span class="stat-num">5</span><span class="stat-label">个分类</span></div>
+        <div class="stat" role="listitem"><span class="stat-num">8</span><span class="stat-label">个可在线阅读</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="layout">
+      <nav class="toc" aria-label="分类导航">
+        <p class="toc-label">分类</p>
+        <ol><li><a href="#mini-games"><span>小游戏合集</span><span class="n">1</span></a></li><li><a href="#game-design"><span>游戏策划</span><span class="n">6</span></a></li><li><a href="#game-ops"><span>游戏运营</span><span class="n">2</span></a></li><li><a href="#social-science"><span>社科与政策研究</span><span class="n">5</span></a></li><li><a href="#fork"><span>Fork 自他人</span><span class="n">1</span></a></li></ol>
+      </nav>
+      <div class="sections">
+      <section class="group" id="mini-games" aria-labelledby="t-mini-games">
+        <header class="group-head">
+          <h2 id="t-mini-games">小游戏合集<span class="group-count" aria-label="1 个仓库">1</span></h2>
+          <p class="group-desc">点击「在线游玩」即可在浏览器中开玩。</p>
+        </header>
+        <div class="games">
+        <article class="game-card" data-search="基米的晚宴 三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。 免费游玩，无需账号，支持鼠标、键盘与触屏 chenergou847/cat-food-riot github-pages group-mini-games html5-game 小游戏合集 点击「在线游玩」即可在浏览器中开玩。">
+          <div class="game-body">
+            <h3 class="game-title">基米的晚宴</h3>
+            <p class="game-desc">三只猫闯进西式晚宴。点桌面发射，飞行中再点一下放技能。</p><p class="game-note">免费游玩，无需账号，支持鼠标、键盘与触屏</p>
+            <div class="game-actions"><a class="pill pill-primary pill-lg" href="https://chenergou847.github.io/cat-food-riot/" target="_blank" rel="noopener">在线游玩 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost pill-lg" href="https://github.com/chenergou847/cat-food-riot" target="_blank" rel="noopener">查看源码 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+          </div><div class="game-cover"><img src="https://chenergou847.github.io/cat-food-riot/assets/paris-g.webp" alt="" loading="lazy" onerror="this.closest('.game-card').classList.add('no-cover');this.remove()"></div>
+        </article>
+</div>
+      </section>
+      <section class="group" id="game-design" aria-labelledby="t-game-design">
+        <header class="group-head">
+          <h2 id="t-game-design">游戏策划<span class="group-count" aria-label="6 个仓库">6</span></h2>
+          <p class="group-desc">战斗、系统与关卡拆解，策划案与设计方法论。</p>
+        </header>
+        <ul class="repos">
+        <li class="repo" data-search="chenergou847/genshin-lunar-stellar-reaction-teardown 《原神》月曜/星烁反应战斗系统拆解：月兆、星超导、星扩散、乘区关系与设计取舍（含公式与图表） combat-design game-design genshin-impact group-game-design portfolio system-design teardown html 游戏策划 战斗、系统与关卡拆解，策划案与设计方法论。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/genshin-lunar-stellar-reaction-teardown" target="_blank" rel="noopener">genshin-lunar-stellar-reaction-teardown</a></h3>
+            <p class="repo-desc">《原神》月曜/星烁反应战斗系统拆解：月兆、星超导、星扩散、乘区关系与设计取舍（含公式与图表）</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-12-15">2026-12-15</time></span><ul class="topics" aria-label="标签"><li>combat-design</li><li>game-design</li><li>genshin-impact</li><li>portfolio</li><li>system-design</li><li>teardown</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://chenergou847.github.io/genshin-lunar-stellar-reaction-teardown/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/chenergou847/genshin-lunar-stellar-reaction-teardown" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/qingmaoshan-gdd 《蛊真人：青茅山》开放世界 rpg 策划案 · 交互网页版（单文件离线） game-design game-design-document github-pages group-game-design interactive portfolio rpg html 游戏策划 战斗、系统与关卡拆解，策划案与设计方法论。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/qingmaoshan-gdd" target="_blank" rel="noopener">qingmaoshan-gdd</a></h3>
+            <p class="repo-desc">《蛊真人：青茅山》开放世界 RPG 策划案 · 交互网页版（单文件离线）</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-12-08">2026-12-08</time></span><ul class="topics" aria-label="标签"><li>game-design</li><li>game-design-document</li><li>github-pages</li><li>interactive</li><li>portfolio</li><li>rpg</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://chenergou847.github.io/qingmaoshan-gdd/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/chenergou847/qingmaoshan-gdd" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/s45-xiahoudun-xiangyu-analysis honor of kings s45: xiahou dun &amp; xiang yu balance analysis (game design perspective) balance-analysis game-design group-game-design honor-of-kings portfolio teardown 游戏策划 战斗、系统与关卡拆解，策划案与设计方法论。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/s45-xiahoudun-xiangyu-analysis" target="_blank" rel="noopener">s45-xiahoudun-xiangyu-analysis</a></h3>
+            <p class="repo-desc">Honor of Kings S45: Xiahou Dun &amp; Xiang Yu balance analysis (game design perspective)</p>
+            <div class="repo-meta"><span class="meta-item">更新于 <time datetime="2026-12-03">2026-12-03</time></span><ul class="topics" aria-label="标签"><li>balance-analysis</li><li>game-design</li><li>honor-of-kings</li><li>portfolio</li><li>teardown</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/s45-xiahoudun-xiangyu-analysis" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/witcher3-combat-teardown 《巫师3》战斗系统拆解：伤害管线、防御判定、成长曲线与敌人参数 combat-design game-design group-game-design portfolio reverse-engineering teardown witcher3 html 游戏策划 战斗、系统与关卡拆解，策划案与设计方法论。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/witcher3-combat-teardown" target="_blank" rel="noopener">witcher3-combat-teardown</a></h3>
+            <p class="repo-desc">《巫师3》战斗系统拆解：伤害管线、防御判定、成长曲线与敌人参数</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-11-28">2026-11-28</time></span><ul class="topics" aria-label="标签"><li>combat-design</li><li>game-design</li><li>portfolio</li><li>reverse-engineering</li><li>teardown</li><li>witcher3</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://chenergou847.github.io/witcher3-combat-teardown/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/chenergou847/witcher3-combat-teardown" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/game-design-teardown codex 游戏设计拆解技能：规则、数值、流程、图表与资料追溯，覆盖八类游戏系统。 codex-skill game-design group-game-design methodology teardown 游戏策划 战斗、系统与关卡拆解，策划案与设计方法论。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/game-design-teardown" target="_blank" rel="noopener">game-design-teardown</a></h3>
+            <p class="repo-desc">Codex 游戏设计拆解技能：规则、数值、流程、图表与资料追溯，覆盖八类游戏系统。</p>
+            <div class="repo-meta"><span class="meta-item">更新于 <time datetime="2026-10-27">2026-10-27</time></span><ul class="topics" aria-label="标签"><li>codex-skill</li><li>game-design</li><li>methodology</li><li>teardown</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/game-design-teardown" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/stygian-onslaught-teardown 《原神》幽境危战战斗系统拆解：12 期 36 战场的基础血量、抗性与机制环境，三战场资源分配与设计代价 combat-design game-design genshin-impact group-game-design portfolio teardown html 游戏策划 战斗、系统与关卡拆解，策划案与设计方法论。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/stygian-onslaught-teardown" target="_blank" rel="noopener">stygian-onslaught-teardown</a></h3>
+            <p class="repo-desc">《原神》幽境危战战斗系统拆解：12 期 36 战场的基础血量、抗性与机制环境，三战场资源分配与设计代价</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-10-13">2026-10-13</time></span><ul class="topics" aria-label="标签"><li>combat-design</li><li>game-design</li><li>genshin-impact</li><li>portfolio</li><li>teardown</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/stygian-onslaught-teardown" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        </ul>
+      </section>
+      <section class="group" id="game-ops" aria-labelledby="t-game-ops">
+        <header class="group-head">
+          <h2 id="t-game-ops">游戏运营<span class="group-count" aria-label="2 个仓库">2</span></h2>
+          <p class="group-desc">玩家社区研究、反馈分析与运营决策。</p>
+        </header>
+        <ul class="repos">
+        <li class="repo" data-search="chenergou847/genshin-7.2-bilibili-community-report 《原神》7.2 版本 b 站玩家社区观察报告：4,226 条一级评论、26,703 条弹幕与 16 条官方物料的完整报告、数据表、证据索引及 html 排版版 bilibili community-research data-analysis genshin-impact group-game-ops player-research portfolio html 游戏运营 玩家社区研究、反馈分析与运营决策。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/genshin-7.2-bilibili-community-report" target="_blank" rel="noopener">genshin-7.2-bilibili-community-report</a></h3>
+            <p class="repo-desc">《原神》7.2 版本 B 站玩家社区观察报告：4,226 条一级评论、26,703 条弹幕与 16 条官方物料的完整报告、数据表、证据索引及 HTML 排版版</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-12-15">2026-12-15</time></span><ul class="topics" aria-label="标签"><li>bilibili</li><li>community-research</li><li>data-analysis</li><li>genshin-impact</li><li>player-research</li><li>portfolio</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://chenergou847.github.io/genshin-7.2-bilibili-community-report/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/chenergou847/genshin-7.2-bilibili-community-report" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/bili-community-observer self-contained agent skill for bilibili comment research, with reusable python cli, optional mcp, evidence audits and synthetic tests. bilibili community-research group-game-ops player-research python tool python 游戏运营 玩家社区研究、反馈分析与运营决策。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/bili-community-observer" target="_blank" rel="noopener">bili-community-observer</a></h3>
+            <p class="repo-desc">Self-contained Agent Skill for Bilibili comment research, with reusable Python CLI, optional MCP, evidence audits and synthetic tests.</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#3572A5"></i>Python</span><span class="meta-item">更新于 <time datetime="2026-10-24">2026-10-24</time></span><ul class="topics" aria-label="标签"><li>bilibili</li><li>community-research</li><li>player-research</li><li>python</li><li>tool</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/bili-community-observer" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        </ul>
+      </section>
+      <section class="group" id="social-science" aria-labelledby="t-social-science">
+        <header class="group-head">
+          <h2 id="t-social-science">社科与政策研究<span class="group-count" aria-label="5 个仓库">5</span></h2>
+          <p class="group-desc">定量方法、政策研判与行业研究。</p>
+        </header>
+        <ul class="repos">
+        <li class="repo" data-search="chenergou847/quant-methods-textbook 《社会科学定量研究方法》markdown 章节源文件 group-social-science markdown quantitative-methods social-science textbook 社科与政策研究 定量方法、政策研判与行业研究。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/quant-methods-textbook" target="_blank" rel="noopener">quant-methods-textbook</a></h3>
+            <p class="repo-desc">《社会科学定量研究方法》Markdown 章节源文件</p>
+            <div class="repo-meta"><span class="meta-item">更新于 <time datetime="2026-11-27">2026-11-27</time></span><ul class="topics" aria-label="标签"><li>markdown</li><li>quantitative-methods</li><li>social-science</li><li>textbook</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/quant-methods-textbook" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="demo-global-policy-intelligence/mihoyo-china 米哈游在华政策机会与ai布局研判：优惠政策、监管风险与公共事务行动，更新至2026-11-04。 china group-social-science mihoyo policy-analysis research html 社科与政策研究 定量方法、政策研判与行业研究。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/demo-global-policy-intelligence/mihoyo-china" target="_blank" rel="noopener">mihoyo-china</a></h3>
+            <p class="repo-desc">米哈游在华政策机会与AI布局研判：优惠政策、监管风险与公共事务行动，更新至2026-11-04。</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-11-03">2026-11-03</time></span><ul class="topics" aria-label="标签"><li>china</li><li>mihoyo</li><li>policy-analysis</li><li>research</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://demo-global-policy-intelligence.github.io/mihoyo-china/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/demo-global-policy-intelligence/mihoyo-china" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="chenergou847/global-policy-intelligence 政策情报分析 agent skill：把官方政策变化转化为企业影响、优先级与行动建议 group-social-science policy-analysis python research python 社科与政策研究 定量方法、政策研判与行业研究。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/global-policy-intelligence" target="_blank" rel="noopener">global-policy-intelligence</a></h3>
+            <p class="repo-desc">政策情报分析 Agent Skill：把官方政策变化转化为企业影响、优先级与行动建议</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#3572A5"></i>Python</span><span class="meta-item">更新于 <time datetime="2026-10-21">2026-10-21</time></span><ul class="topics" aria-label="标签"><li>policy-analysis</li><li>python</li><li>research</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/global-policy-intelligence" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="demo-global-policy-intelligence/ymtc-zhitai-korea 致态（长江存储消费级 ssd）入韩政策与经营利弊研判：市场准入、实体清单与采购禁令节点 group-social-science korea policy-analysis research semiconductor html 社科与政策研究 定量方法、政策研判与行业研究。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/demo-global-policy-intelligence/YMTC-ZHITAI-korea" target="_blank" rel="noopener">YMTC-ZHITAI-korea</a></h3>
+            <p class="repo-desc">致态（长江存储消费级 SSD）入韩政策与经营利弊研判：市场准入、实体清单与采购禁令节点</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-09-22">2026-09-22</time></span><ul class="topics" aria-label="标签"><li>korea</li><li>policy-analysis</li><li>research</li><li>semiconductor</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://demo-global-policy-intelligence.github.io/YMTC-ZHITAI-korea/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/demo-global-policy-intelligence/YMTC-ZHITAI-korea" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        <li class="repo" data-search="demo-global-policy-intelligence/moonton-indonesia 沐瞳科技（moonton）印尼政治环境与监管政策影响分析：未保体系、数字主权与区域比较 group-social-science indonesia moonton policy-analysis research html 社科与政策研究 定量方法、政策研判与行业研究。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/demo-global-policy-intelligence/moonton-indonesia" target="_blank" rel="noopener">moonton-indonesia</a></h3>
+            <p class="repo-desc">沐瞳科技（Moonton）印尼政治环境与监管政策影响分析：未保体系、数字主权与区域比较</p>
+            <div class="repo-meta"><span class="meta-item"><i class="lang-dot" style="background:#e34c26"></i>HTML</span><span class="meta-item">更新于 <time datetime="2026-09-22">2026-09-22</time></span><ul class="topics" aria-label="标签"><li>indonesia</li><li>moonton</li><li>policy-analysis</li><li>research</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-primary" href="https://demo-global-policy-intelligence.github.io/moonton-indonesia/" target="_blank" rel="noopener">在线阅读 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a><a class="pill pill-ghost" href="https://github.com/demo-global-policy-intelligence/moonton-indonesia" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        </ul>
+      </section>
+      <section class="group" id="fork" aria-labelledby="t-fork">
+        <header class="group-head">
+          <h2 id="t-fork">Fork 自他人<span class="group-count" aria-label="1 个仓库">1</span></h2>
+          <p class="group-desc">上游他人仓库的二次利用或学习副本。</p>
+        </header>
+        <ul class="repos">
+        <li class="repo" data-search="chenergou847/cyber-ripperdoc 赛博义体诊所 · cyber ripperdoc — 浏览器 3d 义体手术经营游戏（黑客松作品） cyberpunk fork game group-fork three-js fork 自他人 上游他人仓库的二次利用或学习副本。">
+          <div class="repo-main">
+            <h3 class="repo-name"><a href="https://github.com/chenergou847/cyber-ripperdoc" target="_blank" rel="noopener">cyber-ripperdoc</a></h3>
+            <p class="repo-desc">赛博义体诊所 · CYBER RIPPERDOC — 浏览器 3D 义体手术经营游戏（黑客松作品）</p>
+            <div class="repo-meta"><span class="meta-item">更新于 <time datetime="2026-11-08">2026-11-08</time></span><span class="meta-item">Fork 自上游</span><ul class="topics" aria-label="标签"><li>cyberpunk</li><li>fork</li><li>game</li><li>three-js</li></ul></div>
+          </div>
+          <div class="repo-side"><a class="pill pill-ghost" href="https://github.com/chenergou847/cyber-ripperdoc" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6.2 5H11v4.8"/></svg></a></div>
+        </li>
+        </ul>
+      </section>
+        <div class="empty" id="empty" hidden>
+          <p class="empty-title">没有找到匹配的仓库</p>
+          <p class="empty-hint">换个关键词试试，比如仓库名、分类名，或者 <code>genshin</code>、<code>policy</code>。<button type="button" class="link-btn" id="clear">清除搜索</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>本页由 <code>sync_index.py</code> 根据 GitHub 上的公开仓库自动生成，只收录公开仓库：新建的自动收入，转为私有自动撤出。</p>
+    <div class="footer-meta">
+      <span>最近同步 2026-12-16</span>
+      <a href="https://github.com/chenergou847/repo-index" target="_blank" rel="noopener">在 GitHub 查看</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var input = document.getElementById('q');
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var empty = document.getElementById('empty');
+  var clearBtn = document.getElementById('clear');
+  var kbd = document.querySelector('.search kbd');
+
+  function apply() {
+    var raw = input.value.trim().toLowerCase();
+    var terms = raw.split(/\s+/).filter(function (t) { return t.length > 0; });
+    var hits = 0;
+    items.forEach(function (el) {
+      var hay = el.getAttribute('data-search') || '';
+      var ok = terms.every(function (t) { return hay.indexOf(t) !== -1; });
+      el.hidden = !ok;
+      if (ok) hits += 1;
+    });
+    sections.forEach(function (sec) {
+      var visible = !!sec.querySelector('[data-search]:not([hidden])');
+      sec.hidden = !visible;
+      tocLinks.forEach(function (a) {
+        if (a.getAttribute('href') === '#' + sec.id) {
+          var li = a.parentNode;
+          if (li && li.tagName === 'LI') li.hidden = !visible;
+        }
+      });
+    });
+    empty.hidden = hits > 0;
+    if (kbd) kbd.hidden = raw.length > 0 || document.activeElement === input;
+  }
+
+  input.addEventListener('input', apply);
+  input.addEventListener('focus', apply);
+  input.addEventListener('blur', apply);
+  clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+  document.addEventListener('keydown', function (e) {
+    var el = document.activeElement;
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable;
+    if (e.key === '/' && !typing) { e.preventDefault(); input.focus(); input.select(); }
+    else if (e.key === 'Escape' && el === input) { input.value = ''; apply(); input.blur(); }
+  });
+
+  var bar = document.querySelector('.topbar');
+  var onScroll = function () { bar.classList.toggle('is-stuck', window.scrollY > 6); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if ('IntersectionObserver' in window) {
+    var onScreen = {};
+    var setActive = function (id) {
+      tocLinks.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { onScreen[entry.target.id] = entry.isIntersecting; });
+      for (var i = 0; i < sections.length; i++) {
+        var s = sections[i];
+        if (!s.hidden && onScreen[s.id]) { setActive(s.id); break; }
+      }
+    }, { rootMargin: '-90px 0px -62% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,9 @@ name: sync index
 
 on:
   schedule:
-    - cron: "0 3 * * 1"
+    - cron: "23 */6 * * *" # 约每 6 小时同步一次（GitHub 定时任务可能有延迟）
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,22 +14,23 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Regenerate README
+      - name: Regenerate README and site
+        # 只读公开数据 + 写回本仓库，默认 GITHUB_TOKEN 就够，无需额外 Secret
         env:
-          GH_TOKEN: ${{ secrets.INDEX_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python sync_index.py
       - name: Commit if changed
         run: |
-          if git diff --quiet README.md; then
+          git add README.md index.html
+          if git diff --cached --quiet; then
             echo "no change"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
           git commit -m "chore: sync repo index"
           git push
