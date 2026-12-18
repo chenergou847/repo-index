@@ -50,7 +50,7 @@
 
 | 仓库 | 说明 | 在线阅读 | 语言 | 更新 |
 | :--- | :--- | :--- | :--- | :--- |
-| [genshin-7.2-bilibili-community-report](https://github.com/chenergou847/genshin-7.2-bilibili-community-report) | 《原神》7.2 版本 B 站玩家社区观察报告：4,226 条一级评论、26,703 条弹幕与 16 条官方物料的完整报告、数据表、证据索引及 HTML 排版版<br><sub>`bilibili`, `community-research`, `data-analysis`, `genshin-impact`, `player-research`, `portfolio`</sub> | [阅读](https://chenergou847.github.io/genshin-7.2-bilibili-community-report/) | HTML | 2026-12-15 |
+| [genshin-7.2-bilibili-community-report](https://github.com/chenergou847/genshin-7.2-bilibili-community-report) | 《原神》7.2 版本 B 站玩家社区观察报告：基于 B 站公开评论与官方物料互动数据的描述性社区观察（119 个投稿、5,703 条样本评论、15 条官号物料；样本内占比，不外推全站）<br><sub>`bilibili`, `community-research`, `data-analysis`, `genshin-impact`, `player-research`, `portfolio`</sub> | [阅读](https://chenergou847.github.io/genshin-7.2-bilibili-community-report/) | HTML | 2026-12-18 |
 | [bili-community-observer](https://github.com/chenergou847/bili-community-observer) | Self-contained Agent Skill for Bilibili comment research, with reusable Python CLI, optional MC…<br><sub>`bilibili`, `community-research`, `player-research`, `python`, `tool`</sub> | — | Python | 2026-10-24 |
 
 ## 社科与政策研究
