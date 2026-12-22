@@ -4,7 +4,7 @@
 
 游戏策划作品集、系统拆解、社区研究，和打开浏览器就能玩的小游戏。
 
-![公开仓库](https://img.shields.io/badge/%E5%85%AC%E5%BC%80%E4%BB%93%E5%BA%93-14-d97757?style=flat-square&labelColor=141413) ![分类](https://img.shields.io/badge/%E5%88%86%E7%B1%BB-5-6a9bcc?style=flat-square&labelColor=141413) ![在线阅读](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-8-788c5d?style=flat-square&labelColor=141413)
+![公开仓库](https://img.shields.io/badge/%E5%85%AC%E5%BC%80%E4%BB%93%E5%BA%93-15-d97757?style=flat-square&labelColor=141413) ![分类](https://img.shields.io/badge/%E5%88%86%E7%B1%BB-5-6a9bcc?style=flat-square&labelColor=141413) ![在线阅读](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-8-788c5d?style=flat-square&labelColor=141413)
 
 **[打开网页版导航](https://chenergou847.github.io/repo-index/)**
 
@@ -17,11 +17,11 @@
 | 分类 | 数量 | 对应标签 |
 | :--- | ---: | :--- |
 | [小游戏合集](#小游戏合集) | 1 | `group-mini-games` |
-| [游戏策划](#游戏策划) | 6 | `group-game-design` |
+| [游戏策划](#游戏策划) | 7 | `group-game-design` |
 | [游戏运营](#游戏运营) | 2 | `group-game-ops` |
 | [社科与政策研究](#社科与政策研究) | 5 | `group-social-science` |
 | [Fork 自他人](#fork-自他人) | 0 | `group-fork` |
-| **合计** | **14** | |
+| **合计** | **15** | |
 
 ## 小游戏合集
 
@@ -37,6 +37,7 @@
 
 | 仓库 | 说明 | 在线阅读 | 语言 | 更新 |
 | :--- | :--- | :--- | :--- | :--- |
+| [GameDesignLab](https://github.com/chenergou847/GameDesignLab) | GameDesignLab｜关卡策划工具 · 从 36 关自动试玩、玩家行为建模到决策回溯与质量诊断，含 SandBus 交互案例。<br><sub>`game-design`, `level-design`, `simulation`</sub> | — | HTML | 2026-12-22 |
 | [genshin-lunar-stellar-reaction-teardown](https://github.com/chenergou847/genshin-lunar-stellar-reaction-teardown) | 《原神》月曜/星烁反应战斗系统拆解：月兆、星超导、星扩散、乘区关系与设计取舍（含公式与图表）<br><sub>`combat-design`, `game-design`, `genshin-impact`, `portfolio`, `system-design`, `teardown`</sub> | [阅读](https://chenergou847.github.io/genshin-lunar-stellar-reaction-teardown/) | HTML | 2026-12-15 |
 | [qingmaoshan-gdd](https://github.com/chenergou847/qingmaoshan-gdd) | 《蛊真人：青茅山》开放世界 RPG 策划案 · 交互网页版（单文件离线）<br><sub>`game-design`, `game-design-document`, `github-pages`, `interactive`, `portfolio`, `rpg`</sub> | [阅读](https://chenergou847.github.io/qingmaoshan-gdd/) | HTML | 2026-12-08 |
 | [s45-xiahoudun-xiangyu-analysis](https://github.com/chenergou847/s45-xiahoudun-xiangyu-analysis) | Honor of Kings S45: Xiahou Dun &amp; Xiang Yu balance analysis (game design perspective)<br><sub>`balance-analysis`, `game-design`, `honor-of-kings`, `portfolio`, `teardown`</sub> | — | — | 2026-12-03 |
